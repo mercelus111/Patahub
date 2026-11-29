@@ -4,13 +4,299 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patahub - Welcome</title>
+    <title>Patahub - Services, Learning & Opportunities</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f9fc;
+            color: #243047;
+            line-height: 1.6;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: #087f5b;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #243047;
+            margin-left: 20px;
+            font-size: 14px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 85px 20px;
+            background: #e5f6ef;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+            color: #075c43;
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: 0 auto 25px;
+            color: #526174;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #087f5b;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .section {
+            padding: 60px 7%;
+            text-align: center;
+        }
+
+        .section h2 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .section-intro {
+            color: #687589;
+            margin-bottom: 35px;
+        }
+
+        .services {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .service-card {
+            background: white;
+            padding: 28px 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .service-card h3 {
+            color: #087f5b;
+            margin-bottom: 12px;
+        }
+
+        .service-card p {
+            color: #687589;
+            font-size: 14px;
+        }
+
+        .how-it-works {
+            background: white;
+        }
+
+        footer {
+            background: #172b28;
+            color: white;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        footer p {
+            font-size: 14px;
+            color: #d2ded9;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            nav a {
+                margin: 0;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+        
+.service-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+}
+
+.service-icon svg {
+    width: 27px;
+    height: 27px;
+    stroke-width: 1.8;
+}
+
+.chat-icon {
+    background: #e5edff;
+    color: #315eca;
+}
+
+.hotel-icon {
+    background: #dff5e9;
+    color: #168452;
+}
+
+.learning-icon {
+    background: #fff0dc;
+    color: #c47a22;
+}
+
+.ads-icon {
+    background: #eee4ff;
+    color: #8150c5;
+}
+
+.service-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+}
+
+    </style>
 </head>
+
 <body>
 
-    <h1>Welcome to Patahub!</h1>
+    <header>
+        <div class="logo">Patahub</div>
 
-    <p>Your gateway to services and opportunities.</p>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#services">Services</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
 
+    <section class="hero" id="home">
+        <h1>Welcome to Patahub</h1>
+
+        <p>
+            Discover services, learn new skills and explore
+            opportunities to earn through one platform.
+        </p>
+
+        <a href="#services" class="btn">Explore Services</a>
+    </section>
+
+    <section class="section" id="services">
+        <h2>Explore Our Services</h2>
+
+        <p class="section-intro">
+            Find a service or opportunity that interests you.
+        </p>
+
+    </section>
+
+    <section class="section how-it-works" id="how-it-works">
+        <h2>How Patahub Works</h2>
+
+        <p class="section-intro">
+            Create an account, explore services and get started.
+        </p>
+
+        <div class="services">
+
+            <div class="service-card">
+                <h3>1. Join Patahub</h3>
+                <p>Create your account and complete the required verification.</p>
+            </div>
+            
+<div class="services">
+
+    <div class="service-card">
+        <div class="service-icon chat-icon">
+            <i data-lucide="message-circle"></i>
+        </div>
+        <h3>Chat Services</h3>
+        <p>Connect with people through available chat services.</p>
+    </div>
+
+    <div class="service-card">
+        <div class="service-icon hotel-icon">
+            <i data-lucide="hotel"></i>
+        </div>
+        <h3>Hotel Services</h3>
+        <p>Explore hotel-related services and review opportunities.</p>
+    </div>
+
+    <div class="service-card">
+        <div class="service-icon learning-icon">
+            <i data-lucide="book-open"></i>
+        </div>
+        <h3>Learn Kiswahili</h3>
+        <p>Discover opportunities to learn and teach Kiswahili.</p>
+    </div>
+
+    <div class="service-card">
+        <div class="service-icon ads-icon">
+            <i data-lucide="play-circle"></i>
+        </div>
+        <h3>Advertising Tasks</h3>
+        <p>Explore available YouTube and TikTok advertising tasks.</p>
+    </div>
+
+</div>
+
+    </section>
+
+    <section class="section" id="about">
+        <h2>About Patahub</h2>
+        <p>
+            Patahub brings services, learning and digital opportunities
+            together in one convenient platform.
+        </p>
+    </section>
+
+    <footer id="contact">
+        <h3>Patahub</h3>
+        <p>Services. Learning. Opportunities.</p>
+        <p>Contact information coming soon.</p>
+        <p>&copy; 2026 Patahub. All rights reserved.</p>
+    </footer>
+<script>
+    lucide.createIcons();
+</script>
 </body>
 </html>
+
