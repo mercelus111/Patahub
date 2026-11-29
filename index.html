@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patahub - Services, Learning & Opportunities</title>
+    <title>Patahub | Connect • Learn • Earn</title>
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
@@ -86,27 +86,42 @@
             margin-bottom: 35px;
         }
 
-        .services {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 22px;
-        }
+    
+.services {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 28px;
+    padding: 15px 5px 25px;
+}
 
-        .service-card {
-            background: white;
-            padding: 28px 20px;
-            border-radius: 12px;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
-        }
 
-        .service-card h3 {
-            color: #087f5b;
-            margin-bottom: 12px;
-        }
+    
+.service-card {
+    background: linear-gradient(145deg, #ffffff, #f8fbff);
+    padding: 32px 24px;
+    border: 1px solid rgba(220, 230, 245, 0.8);
+    border-radius: 20px;
 
-        .service-card p {
-            color: #687589;
-            font-size: 14px;
+    box-shadow:
+        0 8px 15px rgba(30, 60, 110, 0.06),
+        0 18px 35px rgba(30, 60, 110, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+    transform: translateY(-4px);
+
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.service-card:hover {
+    transform: translateY(-12px);
+
+    box-shadow:
+        0 12px 20px rgba(30, 60, 110, 0.09),
+        0 25px 45px rgba(30, 60, 110, 0.15);
+
+    border-color: rgba(100, 150, 230,0.35);
+
         }
 
         .how-it-works {
@@ -189,6 +204,24 @@
 .service-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+}
+
+.service-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+
+    transition: transform 0.3s ease;
+}
+
+.service-card:hover .service-icon {
+    transform: translateY(-4px) scale(1.06);
 }
 
     </style>
