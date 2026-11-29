@@ -224,6 +224,49 @@
     transform: translateY(-4px) scale(1.06);
 }
 
+/* Floating glow effects for service cards */
+
+.service-card {
+    position: relative;
+    isolation: isolate;
+    z-index: 1;
+}
+
+.service-card::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 24px;
+    filter: blur(16px);
+    opacity: 0.13;
+    z-index: -1;
+    transition: opacity 0.3s ease;
+}
+
+.service-card:hover::before {
+    opacity: 0.45;
+}
+
+/* Chat - Blue glow */
+.service-card:nth-child(1)::before {
+    background: #3985ff;
+}
+
+/* Hotels - Green glow */
+.service-card:nth-child(2)::before {
+    background: #20b878;
+}
+
+/* Kiswahili - Orange glow */
+.service-card:nth-child(3)::before {
+    background: #ffad42;
+}
+
+/* Advertising - Purple glow */
+.service-card:nth-child(4)::before {
+    background: #9955ff;
+}
+
     </style>
 </head>
 
