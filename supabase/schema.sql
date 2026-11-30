@@ -181,7 +181,9 @@ for select to authenticated using (
 
 grant usage on schema public to anon, authenticated;
 grant select on public.services to anon, authenticated;
-grant select, update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
+revoke update on public.profiles from authenticated;
+grant update (full_name, phone, country_code, preferred_currency) on public.profiles to authenticated;
 grant select on public.user_roles, public.wallet_accounts, public.wallet_transactions, public.service_orders, public.referrals to authenticated;
 grant insert on public.service_orders to authenticated;
 
