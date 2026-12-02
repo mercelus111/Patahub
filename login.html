@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Patahub</title><link rel="stylesheet" href="account.css"></head>
+<body><main class="main" style="max-width:560px;margin:6vh auto"><a class="brand" href="index.html">Patahub</a><section class="card" style="margin-top:24px"><h1>Welcome back</h1><p class="muted" style="margin:8px 0 22px">Sign in to your Patahub account.</p>
+<form id="loginForm"><div class="field-grid" style="grid-template-columns:1fr"><div class="field"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div><div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div></div><div class="actions"><button class="btn" type="submit">Sign in</button></div><p id="message" class="muted" role="status" style="margin-top:14px"></p></form><p style="margin-top:18px;font-size:13px">New to Patahub? <a href="signup.html" style="color:var(--green)">Create an account</a></p></section></main>
+<script type="module">
+import { supabase } from "./supabase-client.js";
+const form=document.querySelector("#loginForm"),message=document.querySelector("#message");
+form.addEventListener("submit",async e=>{e.preventDefault();message.textContent="Signing in…";
+const {error}=await supabase.auth.signInWithPassword({email:document.querySelector("#email").value.trim(),password:document.querySelector("#password").value});
+if(error){message.textContent=error.message;return;}location.href="dashboard.html";});
+</script></body></html>
