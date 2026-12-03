@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notifications | Patahub</title>
+<link rel="stylesheet" href="account.css"><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script>
+<style>
+.notice-list{display:grid;gap:12px;margin-top:18px}.notice-item{display:flex;gap:14px;align-items:flex-start;padding:18px;border:1px solid var(--border,#e5e9e7);border-radius:14px;background:var(--card,#fff)}.notice-item.unread{border-color:var(--accent,#2f8060);background:var(--surface,#f7faf8)}.notice-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--surface,#f1f4f2);flex:none}.notice-copy{flex:1;min-width:0}.notice-copy strong{display:block}.notice-copy p{margin:5px 0;color:var(--muted,#68736e);line-height:1.5}.notice-meta{font-size:12px;color:var(--muted,#68736e)}.notice-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.notice-actions button{font:inherit;cursor:pointer}.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--accent,#2f8060);display:inline-block;margin-right:6px}
+</style>
+</head>
+<body><div class="app">
+<aside class="sidebar"><a class="brand" href="index.html"><span class="brand-mark">P</span>Patahub</a>
+<div><div class="nav-label">WORKSPACE</div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="index.html#services">Explore services</a><a href="my-services.html">My services</a><a class="active" href="notifications.html">Notifications</a><a href="referrals.html">Referrals</a></nav></div>
+<div><div class="nav-label">ACCOUNT</div><nav class="nav"><a href="profile.html">My profile</a><a href="settings.html">Settings</a><a href="index.html">Visit website</a></nav></div>
+<div class="side-note"><strong>Stay up to date</strong>Important updates about your deposits, withdrawals, services and referrals appear here.</div>
+</aside>
+<main class="main">
+<header class="topbar"><div><div class="eyebrow">Your workspace</div><h1>Notifications</h1><p class="muted">Updates about activity on your Patahub account.</p></div><a class="btn secondary" href="dashboard.html">Dashboard</a></header>
+<div class="notice-actions" style="justify-content:space-between;margin:18px 0"><span class="muted" id="summary" aria-live="polite">Loading notifications…</span><button class="btn secondary" id="markAll" type="button">Mark all as read</button></div>
+<section id="notificationList" class="notice-list" aria-live="polite"><div class="card" style="padding:24px">Loading…</div></section>
+<p class="footer-note">Patahub · Connect · Learn · Earn</p>
+</main></div>
+<script type="module">
+import { supabase } from "./supabase-client.js";
+const list=document.getElementById("notificationList"),summary=document.getElementById("summary"),markAll=document.getElementById("markAll");
+let currentUser=null,items=[];
+const icons={deposit:"＋",withdrawal:"↗",service:"▣",referral:"♧"};
+function render(){
+ list.replaceChildren();
+ const unread=items.filter(n=>!n.read_at).length;
+ summary.textContent=items.length+" notification"+(items.length===1?"":"s")+" · "+unread+" unread";
+ markAll.disabled=unread===0;
+ if(!items.length){const empty=document.createElement("div");empty.className="card";empty.style.padding="28px";empty.textContent="You are all caught up. New account updates will appear here.";list.append(empty);return;}
+ items.forEach(n=>{
+  const card=document.createElement("article");card.className="notice-item"+(n.read_at?"":" unread");
+  const icon=document.createElement("span");icon.className="notice-icon";icon.textContent=icons[n.type]||"•";
+  const copy=document.createElement("div");copy.className="notice-copy";
+  const title=document.createElement("strong");title.textContent=n.title;
+  const message=document.createElement("p");message.textContent=n.message;
+  const meta=document.createElement("div");meta.className="notice-meta";meta.textContent=new Date(n.created_at).toLocaleString();
+  copy.append(title,message,meta);
+  if(!n.read_at){const dot=document.createElement("span");dot.className="unread-dot";dot.setAttribute("aria-label","Unread");title.prepend(dot);}
+  card.append(icon,copy);
+  if(!n.read_at){const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="Mark read";button.addEventListener("click",()=>markRead(n.id));card.append(button);}
+  list.append(card);
+ });
+}
+async function load(){
+ markAll.disabled=true;summary.textContent="Loading notifications…";
+ const auth=await supabase.auth.getUser();currentUser=auth.data.user;
+ if(auth.error||!currentUser){location.replace("login.html");return;}
+ const result=await supabase.from("notifications").select("id,type,title,message,read_at,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+ if(result.error){summary.textContent="Notifications could not be loaded.";list.replaceChildren();const err=document.createElement("div");err.className="card";err.style.padding="24px";err.textContent="Please refresh and try again. If the issue continues, contact Patahub support.";list.append(err);return;}
+ items=result.data||[];render();
+}
+async function markRead(id){
+ const result=await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("user_id",currentUser.id).is("read_at",null);
+ if(result.error){summary.textContent="Could not update this notification. Please try again.";return;}
+ const item=items.find(x=>x.id===id);if(item)item.read_at=new Date().toISOString();render();
+}
+markAll.addEventListener("click",async()=>{
+ markAll.disabled=true;
+ const result=await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("user_id",currentUser.id).is("read_at",null);
+ if(result.error){summary.textContent="Could not mark notifications as read. Please try again.";markAll.disabled=false;return;}
+ const now=new Date().toISOString();items.forEach(x=>{if(!x.read_at)x.read_at=now;});render();
+});
+load();
+</script></body></html>
