@@ -1,7 +1,37 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard | Patahub</title><link rel="stylesheet" href="account.css"><script src="https://unpkg.com/lucide@latest"></script></head><body><div class="app">
 <aside class="sidebar"><a class="brand" href="index.html"><span class="brand-mark">P</span>Patahub</a><div><div class="nav-label">WORKSPACE</div><nav class="nav"><a class="active" href="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a><a href="index.html#services"><i data-lucide="grid-2x2"></i>Explore services</a><a href="referrals.html"><i data-lucide="users"></i>Referrals</a></nav></div><div><div class="nav-label">ACCOUNT</div><nav class="nav"><a href="profile.html"><i data-lucide="user-round"></i>My profile</a><a href="settings.html"><i data-lucide="settings"></i>Settings</a><a href="index.html"><i data-lucide="house"></i>Visit website</a></nav></div><div class="side-note"><strong>Your Patahub journey starts here</strong>Explore services, learn skills and discover opportunities from one place.</div></aside>
-<main class="main"><header class="topbar"><div><div class="eyebrow">Your workspace</div><h1>Dashboard</h1><p class="muted">Welcome back. Here's your account overview.</p></div><a class="user-chip" href="profile.html"><span class="avatar">P</span><span>My account</span></a></header>
-<div class="grid stats"><article class="card"><div class="stat-label"><i data-lucide="wallet"></i>Available balance</div><div class="stat-value">KSh 0.00</div><div class="stat-foot">Your withdrawable balance</div></article><article class="card"><div class="stat-label"><i data-lucide="clock-3"></i>Pending earnings</div><div class="stat-value">KSh 0.00</div><div class="stat-foot">Earnings awaiting approval</div></article><article class="card"><div class="stat-label"><i data-lucide="users"></i>Successful referrals</div><div class="stat-value">0</div><div class="stat-foot">People who joined through you</div></article></div>
+<main class="main"><header class="topbar"><div><div class="eyebrow">Your workspace</div><h1>Dashboard</h1><p class="muted">Welcome back. Your account overview is loading.</p></div><button class="user-chip" id="signOutButton" type="button" style="border:0;cursor:pointer"><span class="avatar">P</span><span id="accountLabel">My account</span></a></header>
+<div class="grid stats"><article class="card"><div class="stat-label"><i data-lucide="wallet"></i>Available balance</div><div class="stat-value" id="availableBalance">—</div><div class="stat-foot">Your withdrawable balance</div></article><article class="card"><div class="stat-label"><i data-lucide="clock-3"></i>Pending earnings</div><div class="stat-value" id="pendingBalance">—</div><div class="stat-foot">Earnings awaiting approval</div></article><article class="card"><div class="stat-label"><i data-lucide="users"></i>Successful referrals</div><div class="stat-value" id="referralCount">—</div><div class="stat-foot">Recorded referral commissions</div></article></div>
 <div class="section-head"><h2>Quick actions</h2></div><div class="grid quick"><a href="index.html#services"><span class="quick-icon"><i data-lucide="compass"></i></span><span><strong>Explore services</strong><small>Find an opportunity</small></span></a><a href="referrals.html"><span class="quick-icon"><i data-lucide="user-plus"></i></span><span><strong>Invite friends</strong><small>Share your referral link</small></span></a><a href="profile.html"><span class="quick-icon"><i data-lucide="user-round"></i></span><span><strong>Complete profile</strong><small>Review your details</small></span></a><a href="settings.html"><span class="quick-icon"><i data-lucide="sliders-horizontal"></i></span><span><strong>Settings</strong><small>Manage preferences</small></span></a></div>
-<div class="section-head"><h2>Recent activity</h2></div><div class="card"><div class="empty">Your transactions and service activity will appear here once you start using Patahub.</div></div><div class="notice"><strong>Account preview:</strong> This dashboard is the first visual version. Balances, referrals and activity are sample placeholders until accounts, payments and the platform database are connected.</div><p class="footer-note">Patahub · Connect · Learn · Earn</p></main></div><script>lucide.createIcons();</script></body></html>
+<div class="section-head"><h2>Recent activity</h2></div><div class="card"><div id="activityList" class="empty">Loading your recent activity…</div></div><div class="notice" id="accountNotice">Connecting securely to your account…</div><p class="footer-note">Patahub · Connect · Learn · Earn</p></main></div><script>lucide.createIcons();</script>
+<script type="module">
+import { supabase } from "./supabase-client.js";
+const money=(n,c)=>new Intl.NumberFormat(undefined,{style:"currency",currency:c||"KES"}).format(Number(n||0));
+const activity=document.getElementById("activityList");
+async function loadDashboard(){
+ const result=await supabase.auth.getUser(); const user=result.data.user;
+ if(result.error||!user){location.replace("login.html");return;}
+ const results=await Promise.all([
+  supabase.from("profiles").select("full_name,username,preferred_currency").eq("id",user.id).maybeSingle(),
+  supabase.from("wallets").select("currency,available_balance,pending_balance").eq("user_id",user.id).maybeSingle(),
+  supabase.from("transactions").select("type,amount,currency,status,description,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(5),
+  supabase.from("referral_commissions").select("id",{count:"exact",head:true}).eq("referrer_id",user.id)
+ ]);
+ const profile=results[0].data; const wallet=results[1].data; const tx=results[2].data; const refCount=results[3].count;
+ const name=(profile&&profile.full_name)||(profile&&profile.username)||user.email||"Member";
+ document.getElementById("accountLabel").textContent=name;
+ document.getElementById("welcomeText").textContent="Welcome back, "+name+". Here is your account overview.";
+ const currency=(wallet&&wallet.currency)||(profile&&profile.preferred_currency)||"KES";
+ document.getElementById("availableBalance").textContent=money(wallet&&wallet.available_balance,currency);
+ document.getElementById("pendingBalance").textContent=money(wallet&&wallet.pending_balance,currency);
+ document.getElementById("referralCount").textContent=String(refCount||0);
+ document.getElementById("accountNotice").textContent=results.some(r=>r.error)?"Some account information could not be loaded. Please refresh and try again.":"Your dashboard is now reading your account information from Patahub securely.";
+ if(results[2].error){activity.textContent="Recent activity is temporarily unavailable.";return;}
+ if(!tx||!tx.length){activity.textContent="No transactions yet. Your deposits, withdrawals and service activity will appear here.";return;}
+ activity.className=""; activity.textContent="";
+ tx.forEach(t=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #eee";const left=document.createElement("div");const title=document.createElement("strong");title.textContent=t.description||t.type;const meta=document.createElement("div");meta.className="muted";meta.style.fontSize="12px";meta.textContent=new Date(t.created_at).toLocaleString()+" · "+t.status;left.append(title,meta);const amount=document.createElement("strong");amount.textContent=money(t.amount,t.currency);row.append(left,amount);activity.append(row);});
+}
+document.getElementById("signOutButton").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("login.html");});
+loadDashboard().catch(()=>{activity.textContent="We could not load your account. Please refresh and try again.";});
+</script></body></html>
