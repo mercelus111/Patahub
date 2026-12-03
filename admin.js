@@ -18,7 +18,7 @@ async function start(){
  if(membershipError||!membership){message("This account is not authorized for the administrator portal. Sign in with the designated owner account or contact the platform owner.",true);el("adminWelcome").textContent=user.email||"Signed-in account";return;}
  el("adminWelcome").textContent="Signed in as "+(user.email||"authorized administrator");
  const queries=await Promise.all([
-  supabase.from("profiles").select("id,full_name,username,country,preferred_currency,created_at").order("created_at",{ascending:false}).limit(8),
+  supabase.from("profiles").select("id,full_name,username,country,preferred_currency,created_at").order("created_at",{ascending:false}).limit(100),
   supabase.from("wallets").select("user_id,currency,available_balance,pending_balance,reserved_balance").limit(500),
   supabase.from("deposit_requests").select("id,user_id,amount,currency,payment_method,payment_reference,status,created_at").order("created_at",{ascending:false}).limit(8),
   supabase.from("withdrawal_requests").select("id,user_id,amount,currency,payout_method,payout_destination,status,created_at").order("created_at",{ascending:false}).limit(8),
@@ -26,7 +26,9 @@ async function start(){
   supabase.from("transactions").select("user_id,type,amount,currency,status,created_at").order("created_at",{ascending:false}).limit(8),
   supabase.from("deposit_requests").select("id",{count:"exact",head:true}).eq("status","pending"),
   supabase.from("withdrawal_requests").select("id",{count:"exact",head:true}).eq("status","pending"),
-  supabase.from("profiles").select("id",{count:"exact",head:true})
+  supabase.from("profiles").select("id",{count:"exact",head:true}),
+  supabase.from("referral_commissions").select("id,referrer_id,referred_user_id,amount,currency,status,created_at").order("created_at",{ascending:false}).limit(12),
+  supabase.from("notifications").select("id,user_id,type,title,message,read_at,created_at").order("created_at",{ascending:false}).limit(12)
  ]);
  const failed=queries.find(r=>r.error);if(failed){message("Some administrator data could not be loaded: "+failed.error.message,true);return;}
  el("statUsers").textContent=String(queries[8].count||0);
@@ -34,11 +36,18 @@ async function start(){
  el("statPending").textContent=String((queries[6].count||0)+(queries[7].count||0));
  const names=new Map(queries[0].data.map(p=>[p.id,p.full_name||p.username||p.id.slice(0,8)]));
  const memberName=id=>names.get(id)||String(id||"").slice(0,8);
- table("usersTable",["Member","Country","Currency","Joined"],queries[0].data.map(p=>[p.full_name||p.username||p.id,p.country||"—",p.preferred_currency||"KES",date(p.created_at)]));
+ const renderMembers=()=>{const term=(el("memberSearch").value||"").trim().toLowerCase();const matches=queries[0].data.filter(p=>[p.full_name,p.username,p.country,p.preferred_currency].some(v=>String(v||"").toLowerCase().includes(term)));table("usersTable",["Member","Country","Currency","Joined"],matches.map(p=>[p.full_name||p.username||p.id,p.country||"—",p.preferred_currency||"KES",date(p.created_at)]));};
+ renderMembers();el("memberSearch").addEventListener("input",renderMembers);
  table("depositsTable",["Member ID","Amount","Method","Reference","Status","Requested","Review"],queries[2].data.map(x=>[memberName(x.user_id),money(x.amount,x.currency),x.payment_method,x.payment_reference||"—",x.status,date(x.created_at),x.status==="pending"?{html:action("Confirm","deposit-confirm",x.id).html+" "+action("Fail","deposit-fail",x.id,true).html}:"—"]));
  table("withdrawalsTable",["Member ID","Amount","Method","Destination","Status","Requested","Review"],queries[3].data.map(x=>[memberName(x.user_id),money(x.amount,x.currency),x.payout_method,x.payout_destination,x.status,date(x.created_at),x.status==="pending"?{html:action("Approve","withdrawal-approve",x.id).html+" "+action("Reject","withdrawal-reject",x.id,true).html}:x.status==="approved"?{html:action("Mark paid","withdrawal-paid",x.id).html+" "+action("Reject","withdrawal-reject",x.id,true).html}:"—"]));
  table("ordersTable",["Member ID","Service","Amount","Status","Created","Update"],queries[4].data.map(x=>[memberName(x.user_id),x.service_type,x.amount==null?"—":money(x.amount,x.currency),x.status,date(x.created_at),x.status==="pending"?action("Start","order-progress",x.id):x.status==="in_progress"?action("Complete","order-complete",x.id):"—"]));
  table("transactionsTable",["Member ID","Type","Amount","Status","Created"],queries[5].data.map(x=>[memberName(x.user_id),x.type,money(x.amount,x.currency),x.status,date(x.created_at)]));
+ const commissionRows=queries[9].data||[];const commissionCounts=commissionRows.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1,a),{});
+ el("commissionSummary").textContent=commissionRows.length+" recent · "+Object.entries(commissionCounts).map(([k,v])=>k+": "+v).join(" · ");
+ table("commissionsTable",["Referrer","Referred member","Commission","Status","Created"],commissionRows.map(x=>[memberName(x.referrer_id),memberName(x.referred_user_id),money(x.amount,x.currency),x.status,date(x.created_at)]));
+ const noticeRows=queries[10].data||[];const unread=noticeRows.filter(x=>!x.read_at).length;
+ el("notificationSummary").textContent=unread+" unread in latest "+noticeRows.length;
+ table("notificationsTable",["Member","Type","Title","Message","Read","Created"],noticeRows.map(x=>[memberName(x.user_id),x.type,x.title,x.message,x.read_at?"Yes":"Unread",date(x.created_at)]));
  el("adminContent").hidden=false;
  message("Administrator data loaded. Confirm deposits only after verifying receipt; approve withdrawals to reserve funds, and mark them paid only after sending the payout.");
 }
