@@ -50,7 +50,9 @@ el("adminContent").addEventListener("click",async event=>{
  const calls={
   "deposit-confirm":["admin_review_deposit",{p_request_id:id,p_outcome:"confirmed"}],
   "withdrawal-approve":["admin_review_withdrawal",{p_request_id:id,p_outcome:"approved"}],
-  "withdrawal-paid":["admin_review_withdrawal",{p_request_id:id,p_outcome:"paid"}],\n  "withdrawal-reject":["admin_review_withdrawal",{p_request_id:id,p_outcome:"rejected"}],\n  "deposit-fail":["admin_review_deposit",{p_request_id:id,p_outcome:"failed"}],
+  "withdrawal-paid":["admin_review_withdrawal",{p_request_id:id,p_outcome:"paid"}],
+  "withdrawal-reject":["admin_review_withdrawal",{p_request_id:id,p_outcome:"rejected"}],
+  "deposit-fail":["admin_review_deposit",{p_request_id:id,p_outcome:"failed"}],
   "order-progress":["admin_update_service_order",{p_order_id:id,p_status:"in_progress"}],
   "order-complete":["admin_update_service_order",{p_order_id:id,p_status:"completed"}]
  };
