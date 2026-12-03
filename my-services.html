@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My services | Patahub</title>
+<link rel="stylesheet" href="account.css"><link rel="stylesheet" href="theme.css"><script src="theme.js" defer></script>
+<style>
+.orders-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}
+.orders-toolbar select,.orders-toolbar button{font:inherit}
+.order-list{display:grid;gap:12px}
+.order-card{padding:18px;border:1px solid var(--border,#e5e9e7);border-radius:14px;background:var(--card,#fff)}
+.order-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.order-title{font-weight:700;text-transform:capitalize}
+.order-meta,.order-details{color:var(--muted,#68736e);font-size:13px;line-height:1.6}
+.order-details{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.status{display:inline-flex;padding:5px 10px;border-radius:999px;background:var(--surface,#f1f4f2);font-size:12px;font-weight:700;text-transform:capitalize}
+.status.completed{background:#e6f5eb;color:#176b39}.status.rejected,.status.cancelled{background:#fcebea;color:#9b2828}.status.in_progress{background:#eaf1ff;color:#244f9a}
+.empty-state{padding:30px 18px;text-align:center;color:var(--muted,#68736e)}
+</style>
+</head>
+<body><div class="app">
+<aside class="sidebar">
+<a class="brand" href="index.html"><span class="brand-mark">P</span>Patahub</a>
+<div><div class="nav-label">WORKSPACE</div><nav class="nav">
+<a href="dashboard.html">Dashboard</a><a href="index.html#services">Explore services</a><a class="active" href="my-services.html">My services</a><a href="referrals.html">Referrals</a>
+</nav></div>
+<div><div class="nav-label">ACCOUNT</div><nav class="nav"><a href="profile.html">My profile</a><a href="settings.html">Settings</a><a href="index.html">Visit website</a></nav></div>
+<div class="side-note"><strong>Track your requests</strong>See the latest status of every service request you have submitted.</div>
+</aside>
+<main class="main">
+<header class="topbar"><div><div class="eyebrow">Your workspace</div><h1>My services</h1><p class="muted">Track requests and see their latest status.</p></div><a class="btn secondary" href="dashboard.html">Dashboard</a></header>
+<div class="orders-toolbar"><p class="muted" id="orderSummary" aria-live="polite">Loading your service requests…</p><div style="display:flex;gap:8px;align-items:center"><label for="statusFilter" class="muted">Filter</label><select id="statusFilter" aria-label="Filter service requests" style="padding:9px 12px;border:1px solid var(--border,#dfe8e3);border-radius:10px"><option value="all">All requests</option><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option></select><button id="refreshButton" class="btn secondary" type="button">Refresh</button></div></div>
+<section id="orders" class="order-list" aria-live="polite"><div class="card empty-state">Loading requests…</div></section>
+<div class="notice" style="margin-top:20px">Status updates are managed by the Patahub team. If you need to clarify a request, contact the team through the contact details provided on the main website.</div>
+<p class="footer-note">Patahub · Connect · Learn · Earn</p>
+</main></div>
+<script type="module">
+import { supabase } from "./supabase-client.js";
+const list=document.getElementById("orders"), summary=document.getElementById("orderSummary");
+const filter=document.getElementById("statusFilter"), refresh=document.getElementById("refreshButton");
+let orders=[];
+const titles={chat:"Chat services",hotel:"Hotel services",swahili:"Kiswahili lessons",advertising:"Advertising tasks"};
+const statusLabels={pending:"Pending",in_progress:"In progress",completed:"Completed",rejected:"Rejected",cancelled:"Cancelled"};
+const escapeText=value=>String(value??"");
+function render(){
+ const selected=filter.value;
+ const visible=selected==="all"?orders:orders.filter(o=>o.status===selected);
+ summary.textContent=orders.length+" request"+(orders.length===1?"":"s")+" found"+(selected==="all"?"":" · "+visible.length+" shown");
+ list.replaceChildren();
+ if(!visible.length){const empty=document.createElement("div");empty.className="card empty-state";empty.textContent=orders.length?"No requests match this filter.":"You have not submitted any service requests yet. Explore the services to get started.";list.append(empty);return;}
+ visible.forEach(order=>{
+  const card=document.createElement("article");card.className="order-card";
+  const top=document.createElement("div");top.className="order-top";
+  const heading=document.createElement("div");
+  const title=document.createElement("div");title.className="order-title";title.textContent=titles[order.service_type]||"Service request";
+  const meta=document.createElement("div");meta.className="order-meta";meta.textContent="Submitted "+new Date(order.created_at).toLocaleString();
+  heading.append(title,meta);
+  const status=document.createElement("span");status.className="status "+order.status;status.textContent=statusLabels[order.status]||order.status;
+  top.append(heading,status);card.append(top);
+  const details=order.details&&typeof order.details==="object"?order.details:{};
+  const description=details.message||details.description||details.notes||"No additional details were provided.";
+  const detail=document.createElement("p");detail.className="order-details";detail.textContent=escapeText(description);card.append(detail);
+  if(order.amount!==null&&order.amount!==undefined){const amount=document.createElement("div");amount.className="order-meta";try{amount.textContent="Amount: "+new Intl.NumberFormat(undefined,{style:"currency",currency:order.currency||"KES"}).format(Number(order.amount));}catch{amount.textContent="Amount: "+order.amount+" "+(order.currency||"");}card.append(amount);}
+  if(order.updated_at&&order.updated_at!==order.created_at){const updated=document.createElement("div");updated.className="order-meta";updated.textContent="Last updated "+new Date(order.updated_at).toLocaleString();card.append(updated);}
+  list.append(card);
+ });
+}
+async function loadOrders(){
+ refresh.disabled=true;summary.textContent="Loading your service requests…";
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError||!user){location.replace("login.html");return;}
+ const {data,error}=await supabase.from("service_orders").select("id,service_type,status,amount,currency,details,created_at,updated_at").eq("user_id",user.id).order("created_at",{ascending:false});
+ refresh.disabled=false;
+ if(error){summary.textContent="We could not load your requests.";list.replaceChildren();const message=document.createElement("div");message.className="card empty-state";message.textContent="Please refresh the page. If the problem continues, contact Patahub support.";list.append(message);return;}
+ orders=data||[];render();
+}
+filter.addEventListener("change",render);refresh.addEventListener("click",loadOrders);
+loadOrders();
+</script></body></html>
