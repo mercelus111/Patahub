@@ -4,4 +4,23 @@
 <div class="grid panel-grid"><section class="card"><div class="section-head" style="margin-top:0"><h2><i data-lucide="globe" style="width:18px;vertical-align:middle"></i> Regional preferences</h2></div><form id="preferences"><div class="field-grid"><div class="field"><label for="language">Language</label><select id="language"><option>English</option><option>Kiswahili</option></select></div><div class="field"><label for="currency">Preferred currency</label><select id="currency"><option value="KES">Kenyan Shilling (KES)</option></select></div><div class="field"><label for="timezone">Time zone</label><select id="timezone"><option>Africa/Nairobi (EAT)</option><option>UTC</option></select></div></div><div class="actions"><button class="btn" type="submit">Save preferences</button></div><p id="saved" class="muted" style="font-size:12px;margin-top:10px" aria-live="polite"></p></form></section>
 <section class="card"><div class="section-head" style="margin-top:0"><h2><i data-lucide="shield-check" style="width:18px;vertical-align:middle"></i> Security</h2></div><div class="list"><div class="list-row"><span>Email verification</span><span class="pill">Not connected</span></div><div class="list-row"><span>Phone verification</span><span class="pill">Not connected</span></div><div class="list-row"><span>Password management</span><span class="pill">Coming soon</span></div></div><p class="muted" style="font-size:12px;margin-top:15px">Verification and password controls will be enabled when account authentication is implemented.</p></section></div>
 <section class="card" style="margin-top:18px"><div class="section-head" style="margin-top:0"><h2><i data-lucide="bell" style="width:18px;vertical-align:middle"></i> Notifications</h2></div><div class="list"><div class="list-row"><span><strong>Service updates</strong><br><small class="muted">Updates about services you use</small></span><span class="pill">Coming soon</span></div><div class="list-row"><span><strong>Account alerts</strong><br><small class="muted">Important security and account notices</small></span><span class="pill">Coming soon</span></div></div></section>
-<div class="notice"><strong>Note:</strong> This is a front-end preview. Preference saving currently gives on-page feedback only; secure account settings need a connected backend.</div><p class="footer-note">Patahub · Connect · Learn · Earn</p></main></div><script>lucide.createIcons();document.getElementById('preferences').addEventListener('submit',e=>{e.preventDefault();document.getElementById('saved').textContent='Preferences previewed. These choices are not stored on an account yet.';});</script><script type="module">import {fillCurrencySelect} from "./regional-data.js";fillCurrencySelect(document.getElementById("currency"),"KES");</script></body></html>
+<div class="notice"><strong>Note:</strong> Your preferred currency is saved to your Patahub profile. Changing this preference does not convert existing wallet balances.</div><p class="footer-note">Patahub · Connect · Learn · Earn</p></main></div><script>lucide.createIcons();</script>
+<script type="module">
+import { supabase } from "./supabase-client.js";
+import { fillCurrencySelect } from "./regional-data.js";
+const form=document.getElementById("preferences"), currency=document.getElementById("currency"), saved=document.getElementById("saved");
+fillCurrencySelect(currency,"KES");
+const {data:{user},error:authError}=await supabase.auth.getUser();
+if(authError||!user){saved.textContent="Please log in to manage your preferences.";form.querySelector('button[type="submit"]').disabled=true;}
+else{
+ const {data:profile,error}=await supabase.from("profiles").select("preferred_currency").eq("id",user.id).maybeSingle();
+ if(error)saved.textContent="Could not load preferences: "+error.message;
+ else currency.value=profile?.preferred_currency||"KES";
+}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();if(!user)return;
+ saved.textContent="Saving preferences…";
+ const {error}=await supabase.from("profiles").update({preferred_currency:currency.value,updated_at:new Date().toISOString()}).eq("id",user.id);
+ saved.textContent=error?"Could not save: "+error.message:"Your currency preference has been saved.";
+});
+</script></body></html>
