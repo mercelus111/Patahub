@@ -35,8 +35,8 @@ async function start(){
  const names=new Map(queries[0].data.map(p=>[p.id,p.full_name||p.username||p.id.slice(0,8)]));
  const memberName=id=>names.get(id)||String(id||"").slice(0,8);
  table("usersTable",["Member","Country","Currency","Joined"],queries[0].data.map(p=>[p.full_name||p.username||p.id,p.country||"—",p.preferred_currency||"KES",date(p.created_at)]));
- table("depositsTable",["Member ID","Amount","Method","Reference","Status","Requested","Review"],queries[2].data.map(x=>[memberName(x.user_id),money(x.amount,x.currency),x.payment_method,x.payment_reference||"—",x.status,date(x.created_at),x.status==="pending"?action("Confirm","deposit-confirm",x.id):"—"]));
- table("withdrawalsTable",["Member ID","Amount","Method","Destination","Status","Requested","Review"],queries[3].data.map(x=>[memberName(x.user_id),money(x.amount,x.currency),x.payout_method,x.payout_destination,x.status,date(x.created_at),x.status==="pending"?action("Approve","withdrawal-approve",x.id):x.status==="approved"?action("Mark paid","withdrawal-paid",x.id):"—"]));
+ table("depositsTable",["Member ID","Amount","Method","Reference","Status","Requested","Review"],queries[2].data.map(x=>[memberName(x.user_id),money(x.amount,x.currency),x.payment_method,x.payment_reference||"—",x.status,date(x.created_at),x.status==="pending"?{html:action("Confirm","deposit-confirm",x.id).html+" "+action("Fail","deposit-fail",x.id,true).html}:"—"]));
+ table("withdrawalsTable",["Member ID","Amount","Method","Destination","Status","Requested","Review"],queries[3].data.map(x=>[memberName(x.user_id),money(x.amount,x.currency),x.payout_method,x.payout_destination,x.status,date(x.created_at),x.status==="pending"?{html:action("Approve","withdrawal-approve",x.id).html+" "+action("Reject","withdrawal-reject",x.id,true).html}:x.status==="approved"?{html:action("Mark paid","withdrawal-paid",x.id).html+" "+action("Reject","withdrawal-reject",x.id,true).html}:"—"]));
  table("ordersTable",["Member ID","Service","Amount","Status","Created","Update"],queries[4].data.map(x=>[memberName(x.user_id),x.service_type,x.amount==null?"—":money(x.amount,x.currency),x.status,date(x.created_at),x.status==="pending"?action("Start","order-progress",x.id):x.status==="in_progress"?action("Complete","order-complete",x.id):"—"]));
  table("transactionsTable",["Member ID","Type","Amount","Status","Created"],queries[5].data.map(x=>[memberName(x.user_id),x.type,money(x.amount,x.currency),x.status,date(x.created_at)]));
  el("adminContent").hidden=false;
@@ -50,7 +50,7 @@ el("adminContent").addEventListener("click",async event=>{
  const calls={
   "deposit-confirm":["admin_review_deposit",{p_request_id:id,p_outcome:"confirmed"}],
   "withdrawal-approve":["admin_review_withdrawal",{p_request_id:id,p_outcome:"approved"}],
-  "withdrawal-paid":["admin_review_withdrawal",{p_request_id:id,p_outcome:"paid"}],
+  "withdrawal-paid":["admin_review_withdrawal",{p_request_id:id,p_outcome:"paid"}],\n  "withdrawal-reject":["admin_review_withdrawal",{p_request_id:id,p_outcome:"rejected"}],\n  "deposit-fail":["admin_review_deposit",{p_request_id:id,p_outcome:"failed"}],
   "order-progress":["admin_update_service_order",{p_order_id:id,p_status:"in_progress"}],
   "order-complete":["admin_update_service_order",{p_order_id:id,p_status:"completed"}]
  };
