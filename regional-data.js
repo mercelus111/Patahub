@@ -5,7 +5,6 @@ const countries = [
   { code: "MW", name: "Malawi" },
   { code: "TZ", name: "Tanzania" },
   { code: "UG", name: "Uganda" },
-  { code: "US", name: "United States" },
   { code: "ZM", name: "Zambia" }
 ];
 
